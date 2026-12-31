@@ -1,0 +1,542 @@
+version: 2
+
+models:
+  - name: hub_branches
+    description: Hub for bank branches - unique business keys (branch_id) with hash key and load metadata.
+    columns:
+      - name: branch_hk
+        description: Hash key / primary key for the branch hub.
+        data_tests:
+          - unique
+          - not_null
+      - name: branch_id
+        description: Natural business key for the branch.
+        data_tests:
+          - not_null
+      - name: load_date
+        description: Load timestamp when the branch key was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: hub_customers
+    description: Hub for bank customers - unique business keys (customer_id) with hash key and load metadata.
+    columns:
+      - name: customer_hk
+        description: Hash key / primary key for the customer hub.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Natural business key for the customer.
+        data_tests:
+          - not_null
+      - name: load_date
+        description: Load timestamp when the customer key was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: hub_accounts
+    description: Hub for bank accounts - unique business keys (account_id) with hash key and load metadata.
+    columns:
+      - name: account_hk
+        description: Hash key / primary key for the account hub.
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        description: Natural business key for the account.
+        data_tests:
+          - not_null
+      - name: load_date
+        description: Load timestamp when the account key was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: hub_employees
+    description: Hub for bank employees - unique business keys (employee_id) with hash key and load metadata.
+    columns:
+      - name: employee_hk
+        description: Hash key / primary key for the employee hub.
+        data_tests:
+          - unique
+          - not_null
+      - name: employee_id
+        description: Natural business key for the employee.
+        data_tests:
+          - not_null
+      - name: load_date
+        description: Load timestamp when the employee key was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: hub_cards
+    description: Hub for bank cards - unique business keys (card_id) with hash key and load metadata.
+    columns:
+      - name: card_hk
+        description: Hash key / primary key for the card hub.
+        data_tests:
+          - unique
+          - not_null
+      - name: card_id
+        description: Natural business key for the card.
+        data_tests:
+          - not_null
+      - name: load_date
+        description: Load timestamp when the card key was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: hub_loans
+    description: Hub for bank loans - unique business keys (loan_id) with hash key and load metadata.
+    columns:
+      - name: loan_hk
+        description: Hash key / primary key for the loan hub.
+        data_tests:
+          - unique
+          - not_null
+      - name: loan_id
+        description: Natural business key for the loan.
+        data_tests:
+          - not_null
+      - name: load_date
+        description: Load timestamp when the loan key was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: link_account_customer
+    description: Link between hub_accounts and hub_customers (account belongs to customer).
+    columns:
+      - name: link_account_customer_hk
+        description: Hash key / primary key for the account-customer link.
+        data_tests:
+          - unique
+          - not_null
+      - name: account_hk
+        description: Foreign key to hub_accounts.
+      - name: customer_hk
+        description: Foreign key to hub_customers.
+      - name: load_date
+        description: Load timestamp when the link was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: link_account_branch
+    description: Link between hub_accounts and hub_branches (account belongs to branch).
+    columns:
+      - name: link_account_branch_hk
+        description: Hash key / primary key for the account-branch link.
+        data_tests:
+          - unique
+          - not_null
+      - name: account_hk
+        description: Foreign key to hub_accounts.
+      - name: branch_hk
+        description: Foreign key to hub_branches.
+      - name: load_date
+        description: Load timestamp when the link was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: link_card_customer
+    description: Link between hub_cards and hub_customers (card belongs to customer).
+    columns:
+      - name: link_card_customer_hk
+        description: Hash key / primary key for the card-customer link.
+        data_tests:
+          - unique
+          - not_null
+      - name: card_hk
+        description: Foreign key to hub_cards.
+      - name: customer_hk
+        description: Foreign key to hub_customers.
+      - name: load_date
+        description: Load timestamp when the link was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: link_employee_branch
+    description: Link between hub_employees and hub_branches (employee works in branch).
+    columns:
+      - name: link_employee_branch_hk
+        description: Hash key / primary key for the employee-branch link.
+        data_tests:
+          - unique
+          - not_null
+      - name: employee_hk
+        description: Foreign key to hub_employees.
+      - name: branch_hk
+        description: Foreign key to hub_branches.
+      - name: load_date
+        description: Load timestamp when the link was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: link_loan_branch
+    description: Link between hub_loans and hub_branches (loan issued by branch).
+    columns:
+      - name: link_loan_branch_hk
+        description: Hash key / primary key for the loan-branch link.
+        data_tests:
+          - unique
+          - not_null
+      - name: loan_hk
+        description: Foreign key to hub_loans.
+      - name: branch_hk
+        description: Foreign key to hub_branches.
+      - name: load_date
+        description: Load timestamp when the link was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: link_loan_customer
+    description: Link between hub_loans and hub_customers (customer took the loan).
+    columns:
+      - name: link_loan_customer_hk
+        description: Hash key / primary key for the loan-customer link.
+        data_tests:
+          - unique
+          - not_null
+      - name: loan_hk
+        description: Foreign key to hub_loans.
+      - name: customer_hk
+        description: Foreign key to hub_customers.
+      - name: load_date
+        description: Load timestamp when the link was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: t_link_transactions
+    description: Transactional link for account transactions (non-historized event data) referencing hub_accounts.
+    columns:
+      - name: transaction_hk
+        description: Hash key / primary key for the transaction event.
+        data_tests:
+          - unique
+          - not_null
+      - name: account_hk
+        description: Foreign key to hub_accounts.
+      - name: transaction_id
+        description: Source transaction id (payload).
+      - name: account_id
+        description: Source account id (payload).
+      - name: txn_date
+        description: Transaction date (payload).
+      - name: txn_type
+        description: Transaction type (payload).
+      - name: amount
+        description: Transaction amount (payload).
+      - name: channel
+        description: Transaction channel (payload).
+      - name: merchant_category
+        description: Merchant category (payload).
+      - name: effective_from
+        description: Business effective date (transaction date).
+      - name: load_date
+        description: Load timestamp when the event was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: t_link_card_transactions
+    description: Transactional link for card transactions (non-historized event data) referencing hub_cards.
+    columns:
+      - name: card_txn_hk
+        description: Hash key / primary key for the card transaction event.
+        data_tests:
+          - unique
+          - not_null
+      - name: card_hk
+        description: Foreign key to hub_cards.
+      - name: card_txn_id
+        description: Source card transaction id (payload).
+      - name: card_id
+        description: Source card id (payload).
+      - name: txn_date
+        description: Transaction date (payload).
+      - name: merchant_category
+        description: Merchant category (payload).
+      - name: amount
+        description: Transaction amount (payload).
+      - name: is_fraud
+        description: Fraud flag (payload).
+      - name: effective_from
+        description: Business effective date (transaction date).
+      - name: load_date
+        description: Load timestamp when the event was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: t_link_loan_payments
+    description: Transactional link for loan payments (non-historized event data) referencing hub_loans.
+    columns:
+      - name: payment_hk
+        description: Hash key / primary key for the loan payment event.
+        data_tests:
+          - unique
+          - not_null
+      - name: loan_hk
+        description: Foreign key to hub_loans.
+      - name: payment_id
+        description: Source payment id (payload).
+      - name: loan_id
+        description: Source loan id (payload).
+      - name: payment_date
+        description: Payment date (payload).
+      - name: amount_paid
+        description: Amount paid (payload).
+      - name: principal_component
+        description: Principal component (payload).
+      - name: interest_component
+        description: Interest component (payload).
+      - name: late_payment_flag
+        description: Late payment flag (payload).
+      - name: effective_from
+        description: Business effective date (payment date).
+      - name: load_date
+        description: Load timestamp when the event was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: t_link_support_tickets
+    description: Transactional link for support tickets (non-historized event data) referencing hub_customers.
+    columns:
+      - name: ticket_hk
+        description: Hash key / primary key for the support ticket event.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_hk
+        description: Foreign key to hub_customers.
+      - name: ticket_id
+        description: Source ticket id (payload).
+      - name: customer_id
+        description: Source customer id (payload).
+      - name: issue_type
+        description: Support issue type (payload).
+      - name: date_opened
+        description: Date ticket opened (payload).
+      - name: date_resolved
+        description: Date ticket resolved (payload).
+      - name: status
+        description: Ticket status (payload).
+      - name: satisfaction_score
+        description: Satisfaction score (payload).
+      - name: effective_from
+        description: Business effective date (ticket opened date).
+      - name: load_date
+        description: Load timestamp when the event was first loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: sat_branches
+    description: Satellite for hub_branches - historical descriptive attributes of branches.
+    columns:
+      - name: branch_hk
+        description: Foreign key to hub_branches.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('hub_branches')
+                field: branch_hk
+      - name: branch_hashdiff
+        description: Hashdiff of branch attributes for change detection.
+      - name: branch_id
+        description: Business key (payload).
+      - name: branch_name
+        description: Branch name (payload).
+      - name: city
+        description: Branch city (payload).
+      - name: state
+        description: Branch state (payload).
+      - name: opened_date
+        description: Branch opened date text (payload).
+      - name: ifsc_code
+        description: Bank IFSC code (payload).
+      - name: effective_from
+        description: Business effective date.
+      - name: load_date
+        description: Load timestamp when the satellite row was loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: sat_customers
+    description: Satellite for hub_customers - historical descriptive attributes of customers.
+    columns:
+      - name: customer_hk
+        description: Foreign key to hub_customers.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('hub_customers')
+                field: customer_hk
+      - name: customer_hashdiff
+        description: Hashdiff of customer attributes for change detection.
+      - name: customer_id
+        description: Business key (payload).
+      - name: name
+        description: Customer full name (payload).
+      - name: gender
+        description: Customer gender (payload).
+      - name: date_of_birth
+        description: Customer date of birth text (payload).
+      - name: city
+        description: Customer city (payload).
+      - name: state
+        description: Customer state (payload).
+      - name: phone
+        description: Customer phone (payload).
+      - name: email
+        description: Customer email (payload).
+      - name: occupation
+        description: Customer occupation (payload).
+      - name: annual_income
+        description: Customer annual income (payload).
+      - name: join_date
+        description: Customer join date text (payload).
+      - name: credit_score
+        description: Customer credit score (payload).
+      - name: effective_from
+        description: Business effective date.
+      - name: load_date
+        description: Load timestamp when the satellite row was loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: sat_accounts
+    description: Satellite for hub_accounts - historical descriptive attributes of accounts.
+    columns:
+      - name: account_hk
+        description: Foreign key to hub_accounts.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('hub_accounts')
+                field: account_hk
+      - name: account_hashdiff
+        description: Hashdiff of account attributes for change detection.
+      - name: account_id
+        description: Business key (payload).
+      - name: customer_id
+        description: Customer id (payload).
+      - name: branch_id
+        description: Branch id (payload).
+      - name: account_type
+        description: Account type (payload).
+      - name: balance
+        description: Account balance (payload).
+      - name: open_date
+        description: Account open date text (payload).
+      - name: status
+        description: Account status (payload).
+      - name: effective_from
+        description: Business effective date.
+      - name: load_date
+        description: Load timestamp when the satellite row was loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: sat_employees
+    description: Satellite for hub_employees - historical descriptive attributes of employees.
+    columns:
+      - name: employee_hk
+        description: Foreign key to hub_employees.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('hub_employees')
+                field: employee_hk
+      - name: employee_hashdiff
+        description: Hashdiff of employee attributes for change detection.
+      - name: employee_id
+        description: Business key (payload).
+      - name: name
+        description: Employee full name (payload).
+      - name: branch_id
+        description: Branch id (payload).
+      - name: role
+        description: Employee role (payload).
+      - name: hire_date
+        description: Hire date text (payload).
+      - name: salary
+        description: Employee salary (payload).
+      - name: effective_from
+        description: Business effective date.
+      - name: load_date
+        description: Load timestamp when the satellite row was loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: sat_cards
+    description: Satellite for hub_cards - historical descriptive attributes of cards.
+    columns:
+      - name: card_hk
+        description: Foreign key to hub_cards.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('hub_cards')
+                field: card_hk
+      - name: card_hashdiff
+        description: Hashdiff of card attributes for change detection.
+      - name: card_id
+        description: Business key (payload).
+      - name: customer_id
+        description: Customer id (payload).
+      - name: card_type
+        description: Card type (payload).
+      - name: issue_date
+        description: Issue date text (payload).
+      - name: expiry_date
+        description: Expiry date text (payload).
+      - name: credit_limit
+        description: Credit limit (payload).
+      - name: status
+        description: Card status (payload).
+      - name: effective_from
+        description: Business effective date.
+      - name: load_date
+        description: Load timestamp when the satellite row was loaded.
+      - name: record_source
+        description: Source system record source.
+
+  - name: sat_loans
+    description: Satellite for hub_loans - historical descriptive attributes of loans.
+    columns:
+      - name: loan_hk
+        description: Foreign key to hub_loans.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('hub_loans')
+                field: loan_hk
+      - name: loan_hashdiff
+        description: Hashdiff of loan attributes for change detection.
+      - name: loan_id
+        description: Business key (payload).
+      - name: customer_id
+        description: Customer id (payload).
+      - name: branch_id
+        description: Branch id (payload).
+      - name: loan_type
+        description: Loan type (payload).
+      - name: loan_amount
+        description: Loan amount (payload).
+      - name: interest_rate
+        description: Interest rate (payload).
+      - name: term_months
+        description: Term months (payload).
+      - name: start_date
+        description: Start date text (payload).
+      - name: status
+        description: Loan status (payload).
+      - name: effective_from
+        description: Business effective date.
+      - name: load_date
+        description: Load timestamp when the satellite row was loaded.
+      - name: record_source
+        description: Source system record source.

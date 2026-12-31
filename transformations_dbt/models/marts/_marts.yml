@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: Customer dimension - pass-through table from int_customers (Type 1 current values).
+    columns:
+      - name: customer_hk
+        description: Customer hash key (primary key).
+      - name: customer_id
+        description: Customer business key.
+
+  - name: dim_accounts
+    description: Account dimension - pass-through table from int_accounts (Type 1 current values including current balance).
+    columns:
+      - name: account_hk
+        description: Account hash key (primary key).
+      - name: customer_hk
+        description: Customer hash key (foreign key to dim_customers).
+
+  - name: fct_customer_card_monthly
+    description: Monthly card transaction count and spending per customer - pass-through from int_customer_card_monthly.
+    columns:
+      - name: customer_hk
+        description: Customer hash key (foreign key to dim_customers).
+      - name: month_start
+        description: First day of transaction month.
+
+  - name: fct_customer_loan_summary
+    description: Loan count and average loan duration per customer - pass-through from int_customer_loan_summary.
+    columns:
+      - name: customer_hk
+        description: Customer hash key (primary key / foreign key to dim_customers).
+
+  - name: fct_customer_support_summary
+    description: Support tickets opened count per customer - pass-through from int_customer_support_summary.
+    columns:
+      - name: customer_hk
+        description: Customer hash key (primary key / foreign key to dim_customers).
+
+  - name: mart_customer_360
+    description: Customer 360 wide mart - pass-through from int_customer_360 (customer attributes + accounts list/balance + loan/support summary).
+    columns:
+      - name: customer_hk
+        description: Customer hash key (primary key).
+      - name: customer_id
+        description: Customer business key.
+      - name: accounts_list
+        description: List of accounts with current balance.

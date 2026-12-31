@@ -1,0 +1,24 @@
+# Secrets, keys, and local env files
+.env
+.env.*
+*.p8
+*.pem
+*.key
+*.pub
+profiles.yml
+
+# dbt build artifacts
+target/
+dbt_packages/
+logs/
+manifest.json
+run_results.json
+
+# Raw data CSVs too large for GitHub (download from Kaggle)
+data/*.csv
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,177 @@
+version: 2
+
+models:
+  - name: int_customers
+    description: Customer attributes from hub_customers + latest sat_customers, parsed dates.
+    columns:
+      - name: customer_hk
+        description: Customer hash key (grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer business key.
+        data_tests:
+          - not_null
+      - name: name
+        description: Customer name.
+      - name: gender
+        description: Customer gender.
+      - name: date_of_birth
+        description: Customer date of birth (parsed DATE).
+      - name: city
+        description: Customer city.
+      - name: state
+        description: Customer state.
+      - name: phone
+        description: Customer phone.
+      - name: email
+        description: Customer email.
+      - name: occupation
+        description: Customer occupation.
+      - name: annual_income
+        description: Customer annual income.
+      - name: join_date
+        description: Customer join date (parsed DATE).
+      - name: credit_score
+        description: Customer credit score.
+
+  - name: int_accounts
+    description: Account attributes with current balance from hub_accounts + latest sat_accounts + link_account_customer.
+    columns:
+      - name: account_hk
+        description: Account hash key (grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        description: Account business key.
+      - name: customer_hk
+        description: Customer hash key (foreign key to int_customers).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_customers')
+                field: customer_hk
+      - name: account_type
+        description: Account type.
+      - name: current_balance
+        description: Current account balance from latest sat_accounts.
+      - name: status
+        description: Account status.
+      - name: open_date
+        description: Account open date (parsed DATE).
+
+  - name: int_customer_card_monthly
+    description: Monthly card transactions count and spending per customer from t_link_card_transactions + link_card_customer.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - customer_hk
+              - month_start
+    columns:
+      - name: customer_hk
+        description: Customer hash key (grain).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_customers')
+                field: customer_hk
+      - name: month_start
+        description: First day of transaction month (DATE).
+        data_tests:
+          - not_null
+      - name: card_transaction_count
+        description: Count of card transactions in the month.
+      - name: card_spending_amount
+        description: Sum of card transaction amounts in the month.
+
+  - name: int_customer_loan_summary
+    description: Loan count and average loan duration (months) per customer from hub_loans + latest sat_loans + link_loan_customer.
+    columns:
+      - name: customer_hk
+        description: Customer hash key (grain).
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_customers')
+                field: customer_hk
+      - name: loans_count
+        description: Number of loans for the customer.
+        data_tests:
+          - not_null
+      - name: avg_loan_duration_months
+        description: Average loan term in months.
+
+  - name: int_customer_support_summary
+    description: Support tickets opened count per customer from t_link_support_tickets.
+    columns:
+      - name: customer_hk
+        description: Customer hash key (grain).
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_customers')
+                field: customer_hk
+      - name: support_tickets_opened_count
+        description: Number of support tickets opened for the customer.
+        data_tests:
+          - not_null
+
+  - name: int_customer_360
+    description: Customer 360 wide intermediate model - customer attributes + accounts list/balance + loan/support summaries.
+    columns:
+      - name: customer_hk
+        description: Customer hash key (grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer business key.
+      - name: name
+        description: Customer name.
+      - name: gender
+        description: Customer gender.
+      - name: date_of_birth
+        description: Date of birth.
+      - name: city
+        description: Customer city.
+      - name: state
+        description: Customer state.
+      - name: phone
+        description: Customer phone.
+      - name: email
+        description: Customer email.
+      - name: occupation
+        description: Customer occupation.
+      - name: annual_income
+        description: Customer annual income.
+      - name: join_date
+        description: Customer join date.
+      - name: credit_score
+        description: Customer credit score.
+      - name: account_count
+        description: Number of accounts for the customer.
+        data_tests:
+          - not_null
+      - name: total_current_balance
+        description: Sum of current balances across customer accounts.
+      - name: accounts_list
+        description: Comma-separated list of account_id:current_balance.
+      - name: loans_count
+        description: Number of loans for the customer.
+        data_tests:
+          - not_null
+      - name: avg_loan_duration_months
+        description: Average loan duration in months.
+      - name: support_tickets_opened_count
+        description: Number of support tickets opened for the customer.
+        data_tests:
+          - not_null

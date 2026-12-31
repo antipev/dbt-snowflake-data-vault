@@ -1,0 +1,12 @@
+packages:
+- package: Datavault-UK/automate_dv
+  name: automate_dv
+  version: 0.12.0
+- git: https://github.com/dbt-labs/dbt-agent-skills.git
+  name: dbt_agent_skills
+  revision: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+  subdirectory: skills/dbt
+- package: dbt-labs/dbt_utils
+  name: dbt_utils
+  version: 1.4.2
+sha1_hash: ba686d1e0c620a180d01ab579b0a3dd7d2ab6809

@@ -1,0 +1,512 @@
+version: 2
+
+models:
+  - name: stg_branches
+    description: Staging view of bank branches with original TEXT columns preserved and parsed DATE copy (opened_date_dt) added via TRY_CAST.
+    columns:
+      - name: branch_id
+        description: Primary key, unique branch id.
+        data_tests:
+          - unique
+          - not_null
+      - name: branch_name
+        description: Branch name.
+      - name: city
+        description: Branch city.
+      - name: state
+        description: Branch state.
+      - name: opened_date
+        description: Date the branch opened.
+      - name: ifsc_code
+        description: Bank IFSC code for the branch.
+      - name: opened_date_dt
+        description: Parsed DATE copy of opened_date (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Business effective date for Data Vault (parsed business date).
+      - name: record_source
+        description: Data Vault record source.
+      - name: load_date
+        description: Data Vault load timestamp.
+      - name: branch_hk
+        description: Hash key for hub_branches (primary key / main grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: branch_hashdiff
+        description: Hashdiff of branch attributes for satellite change tracking.
+
+  - name: stg_customers
+    description: Staging view of bank customers with original TEXT columns preserved and parsed DATE copies added via TRY_CAST.
+    columns:
+      - name: customer_id
+        description: Primary key, unique customer id.
+        data_tests:
+          - unique
+          - not_null
+      - name: name
+        description: Customer full name.
+      - name: gender
+        description: Customer gender.
+      - name: date_of_birth
+        description: Customer date of birth.
+      - name: city
+        description: Customer city.
+      - name: state
+        description: Customer state.
+      - name: phone
+        description: Customer phone number.
+      - name: email
+        description: Customer email address.
+      - name: occupation
+        description: Customer occupation.
+      - name: annual_income
+        description: Customer annual income.
+      - name: join_date
+        description: Date the customer joined the bank.
+      - name: credit_score
+        description: Customer credit score.
+      - name: date_of_birth_dt
+        description: Parsed DATE copy of date_of_birth (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: join_date_dt
+        description: Parsed DATE copy of join_date (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Business effective date for Data Vault (parsed business date).
+      - name: record_source
+        description: Data Vault record source.
+      - name: load_date
+        description: Data Vault load timestamp.
+      - name: customer_hk
+        description: Hash key for hub_customers (primary key / main grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_hashdiff
+        description: Hashdiff of customer attributes for satellite change tracking.
+
+  - name: stg_accounts
+    description: Staging view of bank accounts with original TEXT columns preserved and parsed DATE copy (open_date_dt) added via TRY_CAST.
+    columns:
+      - name: account_id
+        description: Primary key, unique account id.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer who owns the account.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: branch_id
+        description: Branch the account belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_branches')
+                field: branch_id
+      - name: account_type
+        description: Account type.
+      - name: balance
+        description: Current account balance.
+      - name: open_date
+        description: Date the account was opened.
+      - name: status
+        description: Account status.
+      - name: open_date_dt
+        description: Parsed DATE copy of open_date (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Business effective date for Data Vault (parsed business date).
+      - name: record_source
+        description: Data Vault record source.
+      - name: load_date
+        description: Data Vault load timestamp.
+      - name: account_hk
+        description: Hash key for hub_accounts (primary key / main grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_hk
+        description: Hash key for hub_customers (foreign key link).
+      - name: branch_hk
+        description: Hash key for hub_branches (foreign key link).
+      - name: link_account_customer_hk
+        description: Hash key for link_account_customer (hash of ACCOUNT_ID + CUSTOMER_ID).
+        data_tests:
+          - unique
+          - not_null
+      - name: link_account_branch_hk
+        description: Hash key for link_account_branch (hash of ACCOUNT_ID + BRANCH_ID).
+        data_tests:
+          - unique
+          - not_null
+      - name: account_hashdiff
+        description: Hashdiff of account attributes for satellite change tracking.
+
+  - name: stg_employees
+    description: Staging view of bank employees with original TEXT columns preserved and parsed DATE copy (hire_date_dt) added via TRY_CAST.
+    columns:
+      - name: employee_id
+        description: Primary key, unique employee id.
+        data_tests:
+          - unique
+          - not_null
+      - name: name
+        description: Employee full name.
+      - name: branch_id
+        description: Branch where the employee works.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_branches')
+                field: branch_id
+      - name: role
+        description: Employee role.
+      - name: hire_date
+        description: Employee hire date.
+      - name: salary
+        description: Employee salary.
+      - name: hire_date_dt
+        description: Parsed DATE copy of hire_date (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Business effective date for Data Vault (parsed business date).
+      - name: record_source
+        description: Data Vault record source.
+      - name: load_date
+        description: Data Vault load timestamp.
+      - name: employee_hk
+        description: Hash key for hub_employees (primary key / main grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: branch_hk
+        description: Hash key for hub_branches (foreign key link).
+      - name: link_employee_branch_hk
+        description: Hash key for link_employee_branch (hash of EMPLOYEE_ID + BRANCH_ID).
+        data_tests:
+          - unique
+          - not_null
+      - name: employee_hashdiff
+        description: Hashdiff of employee attributes for satellite change tracking.
+
+  - name: stg_cards
+    description: Staging view of bank cards with original TEXT columns preserved and parsed DATE copies added via TRY_CAST. Raw cards.account_id is excluded (random id, not the cardholder's account).
+    columns:
+      - name: card_id
+        description: Primary key, unique card id.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Cardholder customer.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: card_type
+        description: Card type.
+      - name: issue_date
+        description: Card issue date.
+      - name: expiry_date
+        description: Card expiry date.
+      - name: credit_limit
+        description: Card credit limit.
+      - name: status
+        description: Card status.
+      - name: issue_date_dt
+        description: Parsed DATE copy of issue_date (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: expiry_date_dt
+        description: Parsed DATE copy of expiry_date (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Business effective date for Data Vault (parsed business date).
+      - name: record_source
+        description: Data Vault record source.
+      - name: load_date
+        description: Data Vault load timestamp.
+      - name: card_hk
+        description: Hash key for hub_cards (primary key / main grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_hk
+        description: Hash key for hub_customers (foreign key link).
+      - name: link_card_customer_hk
+        description: Hash key for link_card_customer (hash of CARD_ID + CUSTOMER_ID).
+        data_tests:
+          - unique
+          - not_null
+      - name: card_hashdiff
+        description: Hashdiff of card attributes for satellite change tracking.
+
+  - name: stg_loans
+    description: Staging view of bank loans with original TEXT columns preserved and parsed DATE copy (start_date_dt) added via TRY_CAST.
+    columns:
+      - name: loan_id
+        description: Primary key, unique loan id.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer who took the loan.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: branch_id
+        description: Branch that issued the loan.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_branches')
+                field: branch_id
+      - name: loan_type
+        description: Loan type.
+      - name: loan_amount
+        description: Loan amount.
+      - name: interest_rate
+        description: Loan interest rate.
+      - name: term_months
+        description: Loan term in months.
+      - name: start_date
+        description: Loan start date.
+      - name: status
+        description: Loan status.
+      - name: start_date_dt
+        description: Parsed DATE copy of start_date (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Business effective date for Data Vault (parsed business date).
+      - name: record_source
+        description: Data Vault record source.
+      - name: load_date
+        description: Data Vault load timestamp.
+      - name: loan_hk
+        description: Hash key for hub_loans (primary key / main grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_hk
+        description: Hash key for hub_customers (foreign key link).
+      - name: branch_hk
+        description: Hash key for hub_branches (foreign key link).
+      - name: link_loan_branch_hk
+        description: Hash key for link_loan_branch (hash of LOAN_ID + BRANCH_ID).
+        data_tests:
+          - unique
+          - not_null
+      - name: link_loan_customer_hk
+        description: Hash key for link_loan_customer (hash of LOAN_ID + CUSTOMER_ID).
+        data_tests:
+          - unique
+          - not_null
+      - name: loan_hashdiff
+        description: Hashdiff of loan attributes for satellite change tracking.
+
+  - name: stg_transactions
+    description: Staging view of account transactions with original TEXT columns preserved and parsed DATE copy (txn_date_dt) added via TRY_CAST.
+    columns:
+      - name: transaction_id
+        description: Primary key, unique transaction id.
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        description: Account the transaction belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: txn_date
+        description: Transaction date.
+      - name: txn_type
+        description: Transaction type.
+      - name: amount
+        description: Transaction amount.
+      - name: channel
+        description: Transaction channel.
+      - name: merchant_category
+        description: Merchant category.
+      - name: txn_date_dt
+        description: Parsed DATE copy of txn_date (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Business effective date for Data Vault (parsed business date).
+      - name: record_source
+        description: Data Vault record source.
+      - name: load_date
+        description: Data Vault load timestamp.
+      - name: transaction_hk
+        description: Hash key for hub_transactions (primary key / main grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: account_hk
+        description: Hash key for hub_accounts (foreign key link).
+      - name: transaction_hashdiff
+        description: Hashdiff of transaction attributes for satellite change tracking.
+
+  - name: stg_loan_payments
+    description: Staging view of loan payments with original TEXT columns preserved and parsed DATE copy (payment_date_dt) added via TRY_CAST.
+    columns:
+      - name: payment_id
+        description: Primary key, unique payment id.
+        data_tests:
+          - unique
+          - not_null
+      - name: loan_id
+        description: Loan the payment belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_loans')
+                field: loan_id
+      - name: payment_date
+        description: Payment date.
+      - name: amount_paid
+        description: Total amount paid.
+      - name: principal_component
+        description: Principal part of the payment.
+      - name: interest_component
+        description: Interest part of the payment.
+      - name: late_payment_flag
+        description: Late payment flag (1 = late, 0 = on time).
+      - name: payment_date_dt
+        description: Parsed DATE copy of payment_date (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Business effective date for Data Vault (parsed business date).
+      - name: record_source
+        description: Data Vault record source.
+      - name: load_date
+        description: Data Vault load timestamp.
+      - name: payment_hk
+        description: Hash key for hub_loan_payments (primary key / main grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: loan_hk
+        description: Hash key for hub_loans (foreign key link).
+      - name: payment_hashdiff
+        description: Hashdiff of loan payment attributes for satellite change tracking.
+
+  - name: stg_card_transactions
+    description: Staging view of card transactions with original TEXT columns preserved and parsed DATE copy (txn_date_dt) added via TRY_CAST.
+    columns:
+      - name: card_txn_id
+        description: Primary key, unique card transaction id.
+        data_tests:
+          - unique
+          - not_null
+      - name: card_id
+        description: Card used for the transaction.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cards')
+                field: card_id
+      - name: txn_date
+        description: Transaction date.
+      - name: merchant_category
+        description: Merchant category.
+      - name: amount
+        description: Transaction amount.
+      - name: is_fraud
+        description: Fraud flag (1 = fraud, 0 = not fraud).
+      - name: txn_date_dt
+        description: Parsed DATE copy of txn_date (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Business effective date for Data Vault (parsed business date).
+      - name: record_source
+        description: Data Vault record source.
+      - name: load_date
+        description: Data Vault load timestamp.
+      - name: card_txn_hk
+        description: Hash key for card transaction (primary key / main grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: card_hk
+        description: Hash key for hub_cards (foreign key link).
+      - name: card_txn_hashdiff
+        description: Hashdiff of card transaction attributes for satellite change tracking.
+
+  - name: stg_support_tickets
+    description: Staging view of support tickets with original TEXT columns preserved and parsed DATE copies added via TRY_CAST.
+    columns:
+      - name: ticket_id
+        description: Primary key, unique ticket id.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer who opened the ticket.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: issue_type
+        description: Support issue type.
+      - name: date_opened
+        description: Date the ticket was opened.
+      - name: date_resolved
+        description: Date the ticket was resolved.
+      - name: status
+        description: Ticket status.
+      - name: satisfaction_score
+        description: Customer satisfaction score.
+      - name: date_opened_dt
+        description: Parsed DATE copy of date_opened (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: date_resolved_dt
+        description: Parsed DATE copy of date_resolved (TRY_CAST from original TEXT).
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Business effective date for Data Vault (parsed business date).
+      - name: record_source
+        description: Data Vault record source.
+      - name: load_date
+        description: Data Vault load timestamp.
+      - name: ticket_hk
+        description: Hash key for hub_support_tickets (primary key / main grain).
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_hk
+        description: Hash key for hub_customers (foreign key link).
+      - name: ticket_hashdiff
+        description: Hashdiff of support ticket attributes for satellite change tracking.

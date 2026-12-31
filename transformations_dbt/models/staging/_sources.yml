@@ -1,0 +1,188 @@
+ version: 2
+
+sources:
+  - name: raw
+    description: Raw banking CSV data loaded into Snowflake BANK_PROD.RAW (one table per CSV file).
+    database: BANK_PROD
+    schema: RAW
+    tables:
+      - name: accounts
+        description: Bank accounts, one row per account.
+        columns:
+          - name: account_id
+            description: Primary key, unique account id.
+          - name: customer_id
+            description: Customer who owns the account (FK to raw.customers.customer_id).
+          - name: branch_id
+            description: Branch the account belongs to (FK to raw.branches.branch_id).
+          - name: account_type
+            description: Account type (Current, Savings, Salary, Fixed Deposit, NRI).
+          - name: balance
+            description: Current account balance.
+          - name: open_date
+            description: Date the account was opened (TEXT in RAW; cast to DATE in staging).
+          - name: status
+            description: Account status (Active, Dormant, Closed).
+      - name: branches
+        description: Bank branches, one row per branch.
+        columns:
+          - name: branch_id
+            description: Primary key, unique branch id.
+          - name: branch_name
+            description: Branch name.
+          - name: city
+            description: City of the branch.
+          - name: state
+            description: State of the branch.
+          - name: opened_date
+            description: Date the branch opened (TEXT in RAW; cast to DATE in staging).
+          - name: ifsc_code
+            description: Bank IFSC code for the branch.
+      - name: cards
+        description: Bank cards, one row per card.
+        columns:
+          - name: card_id
+            description: Primary key, unique card id.
+          - name: customer_id
+            description: Cardholder customer (FK to raw.customers.customer_id).
+          - name: account_id
+            description: Random account id in synthetic data, does NOT match the cardholder's account owner. Keep in RAW only; excluded from staging and not a relationship.
+          - name: card_type
+            description: Card type (Debit, Credit - Classic, Credit - Gold, Credit - Platinum).
+          - name: issue_date
+            description: Card issue date (TEXT in RAW; cast to DATE in staging).
+          - name: expiry_date
+            description: Card expiry date (TEXT in RAW; cast to DATE in staging).
+          - name: credit_limit
+            description: Card credit limit (0 for debit cards).
+          - name: status
+            description: Card status (Active, Blocked, Expired).
+      - name: card_transactions
+        description: Card transactions, one row per transaction.
+        columns:
+          - name: card_txn_id
+            description: Primary key, unique card transaction id.
+          - name: card_id
+            description: Card used for the transaction (FK to raw.cards.card_id).
+          - name: txn_date
+            description: Transaction date (TEXT in RAW; cast to DATE in staging).
+          - name: merchant_category
+            description: Merchant category of the transaction.
+          - name: amount
+            description: Transaction amount.
+          - name: is_fraud
+            description: Fraud flag (1 = fraud, 0 = not fraud).
+      - name: customers
+        description: Bank customers, one row per customer.
+        columns:
+          - name: customer_id
+            description: Primary key, unique customer id.
+          - name: name
+            description: Customer full name.
+          - name: gender
+            description: Customer gender (Male, Female, Other).
+          - name: date_of_birth
+            description: Customer date of birth (TEXT in RAW; cast to DATE in staging).
+          - name: city
+            description: Customer city.
+          - name: state
+            description: Customer state.
+          - name: phone
+            description: Customer phone number.
+          - name: email
+            description: Customer email address.
+          - name: occupation
+            description: Customer occupation.
+          - name: annual_income
+            description: Customer annual income.
+          - name: join_date
+            description: Date the customer joined the bank (TEXT in RAW; cast to DATE in staging).
+          - name: credit_score
+            description: Customer credit score.
+      - name: employees
+        description: Bank employees, one row per employee.
+        columns:
+          - name: employee_id
+            description: Primary key, unique employee id.
+          - name: name
+            description: Employee full name.
+          - name: branch_id
+            description: Branch where the employee works (FK to raw.branches.branch_id).
+          - name: role
+            description: Employee role (Teller, Customer Service, Relationship Manager, Loan Officer, Branch Manager, Compliance Officer).
+          - name: hire_date
+            description: Employee hire date (TEXT in RAW; cast to DATE in staging).
+          - name: salary
+            description: Employee salary.
+      - name: loans
+        description: Bank loans, one row per loan.
+        columns:
+          - name: loan_id
+            description: Primary key, unique loan id.
+          - name: customer_id
+            description: Customer who took the loan (FK to raw.customers.customer_id).
+          - name: branch_id
+            description: Branch that issued the loan (FK to raw.branches.branch_id).
+          - name: loan_type
+            description: Loan type (Auto, Education, Business, Gold, Home, Personal).
+          - name: loan_amount
+            description: Loan amount.
+          - name: interest_rate
+            description: Loan interest rate.
+          - name: term_months
+            description: Loan term in months.
+          - name: start_date
+            description: Loan start date (TEXT in RAW; cast to DATE in staging).
+          - name: status
+            description: Loan status (Active, Closed, Defaulted, Written Off).
+      - name: loan_payments
+        description: Loan payments, one row per payment.
+        columns:
+          - name: payment_id
+            description: Primary key, unique payment id.
+          - name: loan_id
+            description: Loan the payment belongs to (FK to raw.loans.loan_id).
+          - name: payment_date
+            description: Payment date (TEXT in RAW; cast to DATE in staging).
+          - name: amount_paid
+            description: Total amount paid.
+          - name: principal_component
+            description: Principal part of the payment.
+          - name: interest_component
+            description: Interest part of the payment.
+          - name: late_payment_flag
+            description: Late payment flag (1 = late, 0 = on time).
+      - name: support_tickets
+        description: Customer support tickets, one row per ticket.
+        columns:
+          - name: ticket_id
+            description: Primary key, unique ticket id.
+          - name: customer_id
+            description: Customer who opened the ticket (FK to raw.customers.customer_id).
+          - name: issue_type
+            description: Support issue type.
+          - name: date_opened
+            description: Date the ticket was opened (TEXT in RAW; cast to DATE in staging).
+          - name: date_resolved
+            description: Date the ticket was resolved (TEXT in RAW; cast to DATE in staging).
+          - name: status
+            description: Ticket status (Resolved, Open, Escalated).
+          - name: satisfaction_score
+            description: Customer satisfaction score.
+      - name: transactions
+        description: Account transactions, one row per transaction.
+        columns:
+          - name: transaction_id
+            description: Primary key, unique transaction id.
+          - name: account_id
+            description: Account the transaction belongs to (FK to raw.accounts.account_id).
+          - name: txn_date
+            description: Transaction date (TEXT in RAW; cast to DATE in staging).
+          - name: txn_type
+            description: Transaction type (Deposit, Withdrawal, Transfer In, Transfer Out, Fee Debit, Interest Credit).
+          - name: amount
+            description: Transaction amount.
+          - name: channel
+            description: Transaction channel (Mobile App, POS, ATM, Branch, UPI, Online Banking).
+          - name: merchant_category
+            description: Merchant category of the transaction.
